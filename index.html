@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GroceryMate - Your Smart Grocery Shopping Assistant</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-basket-shopping"></i> GroceryMate
+        </div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#features">Features</a></li>
+        </ul>
+        <div class="nav-actions">
+            <button id="theme-toggle" class="icon-btn"><i class="fa-solid fa-moon"></i></button>
+            <button id="nav-chat-btn" class="primary-btn">Chat Now</button>
+        </div>
+    </nav>
+
+    <main>
+        <section id="home" class="hero">
+            <div class="hero-content">
+                <h1>GroceryBot – Your Smart Grocery Shopping Assistant</h1>
+                <p>Discover products, get personalized category suggestions, and find store-related support effortlessly
+                    with our smart conversational assistant.</p>
+                <button id="hero-chat-btn" class="primary-btn large-btn">Start Chat</button>
+            </div>
+            <div class="hero-image">
+                <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                    alt="Fresh Groceries">
+            </div>
+        </section>
+
+        <section id="about" class="about">
+            <div class="section-header">
+                <h2>About GroceryMate</h2>
+                <p>Your personal assistant for a better shopping experience</p>
+            </div>
+            <div class="about-grid">
+                <div class="about-card">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <h3>What we help with</h3>
+                    <ul>
+                        <li>Grocery product discovery</li>
+                        <li>Category-based suggestions</li>
+                        <li>Store offers and shopping help</li>
+                        <li>General customer support</li>
+                    </ul>
+                </div>
+                <div class="about-card">
+                    <i class="fa-solid fa-apple-whole"></i>
+                    <h3>Categories covered</h3>
+                    <ul>
+                        <li>Fruits and vegetables</li>
+                        <li>Dairy products</li>
+                        <li>Snacks and beverages</li>
+                        <li>Household essentials</li>
+                        <li>Daily grocery needs</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="features">
+            <div class="section-header">
+                <h2>Features</h2>
+                <p>Why choose GroceryMate?</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-brain"></i></div>
+                    <h3>Smart Conversation</h3>
+                    <p>Guided, intelligent assistance tailored to your specific needs.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-bolt"></i></div>
+                    <h3>Quick Help</h3>
+                    <p>Instantly find products and get answers to your shopping queries.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-layer-group"></i></div>
+                    <h3>Category Focus</h3>
+                    <p>Easily navigate through structured grocery categories.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-face-smile"></i></div>
+                    <h3>Beginner Friendly</h3>
+                    <p>Simple and intuitive interface for shoppers of all ages.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 GroceryMate. All rights reserved.</p>
+    </footer>
+
+    <!-- Chat Widget -->
+    <button id="floating-chat-btn" class="floating-btn">
+        <i class="fa-solid fa-comments"></i>
+    </button>
+
+    <div id="chat-widget" class="chat-widget hidden">
+        <div class="chat-header">
+            <div class="chat-title">
+                <div class="avatar"><i class="fa-solid fa-robot"></i></div>
+                <div>
+                    <h3>GroceryBot</h3>
+                    <span class="status">Online</span>
+                </div>
+            </div>
+            <div class="chat-actions">
+                <button id="clear-chat-btn" title="Clear Chat"><i class="fa-solid fa-trash"></i></button>
+                <button id="close-chat-btn" title="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </div>
+
+        <div id="chat-messages" class="chat-messages">
+            <div class="message bot-message">
+                <div class="bubble">Hi there! 👋 I'm GroceryBot. How can I help you with your shopping today?</div>
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" placeholder="Type your message..." autocomplete="off">
+            <button id="send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
