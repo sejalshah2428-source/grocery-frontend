@@ -1,165 +1,228 @@
+// script.js
 document.addEventListener('DOMContentLoaded', () => {
-    // Theme Toggle
-    const themeToggleBtn = document.getElementById('theme-toggle');
-    const body = document.body;
-    
-    // Check local storage for theme
-    if (localStorage.getItem('theme') === 'dark') {
-        body.setAttribute('data-theme', 'dark');
-        themeToggleBtn.innerHTML = '<i class="fa-solid fa-sun"></i>';
-    }
-
-    themeToggleBtn.addEventListener('click', () => {
-        if (body.hasAttribute('data-theme')) {
-            body.removeAttribute('data-theme');
-            localStorage.setItem('theme', 'light');
-            themeToggleBtn.innerHTML = '<i class="fa-solid fa-moon"></i>';
-        } else {
-            body.setAttribute('data-theme', 'dark');
-            localStorage.setItem('theme', 'dark');
-            themeToggleBtn.innerHTML = '<i class="fa-solid fa-sun"></i>';
-        }
-    });
-
-    // Chat Widget Visibility
-    const chatWidget = document.getElementById('chat-widget');
-    const floatingChatBtn = document.getElementById('floating-chat-btn');
-    const closeChatBtn = document.getElementById('close-chat-btn');
+    // DOM Elements
+    const themeToggle = document.getElementById('theme-toggle');
     const navChatBtn = document.getElementById('nav-chat-btn');
     const heroChatBtn = document.getElementById('hero-chat-btn');
-
-    const openChat = () => {
-        chatWidget.classList.remove('hidden');
-        document.getElementById('chat-input').focus();
-    };
-
-    const closeChat = () => {
-        chatWidget.classList.add('hidden');
-    };
-
-    floatingChatBtn.addEventListener('click', openChat);
-    if(navChatBtn) navChatBtn.addEventListener('click', openChat);
-    if(heroChatBtn) heroChatBtn.addEventListener('click', openChat);
-    closeChatBtn.addEventListener('click', closeChat);
-
-    // Chat Functionality
+    const floatingChatBtn = document.getElementById('floating-chat-btn');
+    const chatWidget = document.getElementById('chat-widget');
+    const closeChatBtn = document.getElementById('close-chat-btn');
+    const clearChatBtn = document.getElementById('clear-chat-btn');
+    const chatMessages = document.getElementById('chat-messages');
     const chatInput = document.getElementById('chat-input');
     const sendBtn = document.getElementById('send-btn');
-    const chatMessages = document.getElementById('chat-messages');
-    const clearChatBtn = document.getElementById('clear-chat-btn');
+    
+    const API_URL = 'https://bot-backend-ac8x.onrender.com/api/dialogflow';
+    
+    // Theme Management
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    updateThemeIcon(savedTheme);
 
-    const initialGreeting = `
-        <div class="message bot-message">
-            <div class="bubble">Hi there! 👋 I'm GroceryBot. How can I help you with your shopping today?</div>
-        </div>
-    `;
-
-    clearChatBtn.addEventListener('click', () => {
-        chatMessages.innerHTML = initialGreeting;
+    themeToggle.addEventListener('click', () => {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        updateThemeIcon(newTheme);
     });
 
-    const appendMessage = (text, sender, isHTML = false) => {
-        const messageDiv = document.createElement('div');
-        messageDiv.classList.add('message', `${sender}-message`);
-        
-        const bubbleDiv = document.createElement('div');
-        bubbleDiv.classList.add('bubble');
-        
-        if (isHTML) {
-            bubbleDiv.innerHTML = text;
+    function updateThemeIcon(theme) {
+        const icon = themeToggle.querySelector('i');
+        if (theme === 'dark') {
+            icon.classList.remove('fa-moon');
+            icon.classList.add('fa-sun');
         } else {
-            bubbleDiv.textContent = text;
+            icon.classList.remove('fa-sun');
+            icon.classList.add('fa-moon');
         }
-        
-        messageDiv.appendChild(bubbleDiv);
-        chatMessages.appendChild(messageDiv);
-        
-        // Scroll to bottom
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-    };
+    }
 
-    const showTypingIndicator = () => {
-        const indicator = document.createElement('div');
-        indicator.classList.add('typing-indicator');
-        indicator.id = 'typing-indicator';
-        indicator.innerHTML = `
-            <div class="dot"></div>
-            <div class="dot"></div>
-            <div class="dot"></div>
+    // Chat Widget Toggling
+    function toggleChat() {
+        chatWidget.classList.toggle('hidden');
+        if (!chatWidget.classList.contains('hidden')) {
+            setTimeout(() => chatInput.focus(), 300);
+        }
+    }
+
+    navChatBtn.addEventListener('click', toggleChat);
+    heroChatBtn.addEventListener('click', toggleChat);
+    floatingChatBtn.addEventListener('click', toggleChat);
+    closeChatBtn.addEventListener('click', () => chatWidget.classList.add('hidden'));
+
+    // Clear Chat
+    clearChatBtn.addEventListener('click', () => {
+        chatMessages.innerHTML = `
+            <div class="message bot-message">
+                <div class="bubble">Hi there! 👋 I'm GroceryBot. How can I help you with your shopping today?</div>
+            </div>
         `;
-        chatMessages.appendChild(indicator);
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-    };
+    });
 
-    const removeTypingIndicator = () => {
+    // Chat Logic
+    function scrollToBottom() {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function addMessage(text, isUser = false) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+        
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.textContent = text;
+        
+        msgDiv.appendChild(bubble);
+        chatMessages.appendChild(msgDiv);
+        scrollToBottom();
+        return msgDiv;
+    }
+
+    function addSuggestions(suggestions) {
+        if (!suggestions || suggestions.length === 0) return;
+        
+        const botMsgDiv = document.createElement('div');
+        botMsgDiv.className = 'message bot-message';
+        
+        const suggestionsDiv = document.createElement('div');
+        suggestionsDiv.className = 'suggestions';
+        
+        suggestions.forEach(suggestion => {
+            const btn = document.createElement('button');
+            btn.className = 'suggestion-btn';
+            btn.textContent = suggestion;
+            btn.addEventListener('click', () => {
+                handleUserInput(suggestion);
+                // Remove suggestions after clicking
+                suggestionsDiv.remove();
+            });
+            suggestionsDiv.appendChild(btn);
+        });
+        
+        botMsgDiv.appendChild(suggestionsDiv);
+        chatMessages.appendChild(botMsgDiv);
+        scrollToBottom();
+    }
+
+    function addLinks(links) {
+        if (!links || links.length === 0) return;
+        
+        const botMsgDiv = document.createElement('div');
+        botMsgDiv.className = 'message bot-message';
+        
+        const linksDiv = document.createElement('div');
+        linksDiv.className = 'links';
+        
+        links.forEach(link => {
+            const a = document.createElement('a');
+            a.href = link.url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.className = 'link-card';
+            
+            a.innerHTML = `<i class="fa-solid fa-link"></i> ${link.name}`;
+            linksDiv.appendChild(a);
+        });
+        
+        botMsgDiv.appendChild(linksDiv);
+        chatMessages.appendChild(botMsgDiv);
+        scrollToBottom();
+    }
+
+    function showTypingIndicator() {
+        const indicator = document.createElement('div');
+        indicator.className = 'typing-indicator';
+        indicator.id = 'typing-indicator';
+        indicator.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+        chatMessages.appendChild(indicator);
+        scrollToBottom();
+        return indicator;
+    }
+
+    function removeTypingIndicator() {
         const indicator = document.getElementById('typing-indicator');
         if (indicator) {
             indicator.remove();
         }
-    };
+    }
 
-    const fetchGroceryData = async (query) => {
+    async function fetchBotResponse(text) {
         try {
-            // Using dummyjson products API to simulate a grocery product search
-            const response = await fetch(`https://dummyjson.com/products/search?q=${encodeURIComponent(query)}`);
-            const data = await response.json();
-            
-            if (data.products && data.products.length > 0) {
-                // Filter to items that sound like groceries (or just take the first few)
-                const products = data.products.slice(0, 3);
-                let responseHTML = `<p>I found some items for "<strong>${query}</strong>":</p>`;
-                
-                responseHTML += '<div class="links">';
-                products.forEach(p => {
-                    responseHTML += `
-                        <div class="link-card">
-                            <i class="fa-solid fa-basket-shopping"></i>
-                            <div>
-                                <strong>${p.title}</strong> - $${p.price}
-                                <div style="font-size: 0.8rem; color: var(--text-muted);">${p.category}</div>
-                            </div>
-                        </div>
-                    `;
-                });
-                responseHTML += '</div>';
-                
-                return responseHTML;
-            } else {
-                return `I couldn't find any products matching "${query}". Could you try searching for something else like "apple", "milk", or "bread"?`;
-            }
-        } catch (error) {
-            console.error("Error fetching data:", error);
-            return "Sorry, I'm having trouble connecting to the store database right now. Please try again later.";
-        }
-    };
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ text })
+            });
 
-    const handleSendMessage = async () => {
-        const text = chatInput.value.trim();
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+
+            return await response.json();
+        } catch (error) {
+            console.error('Error fetching bot response:', error);
+            return {
+                reply: "Something went wrong. Please try again."
+            };
+        }
+    }
+
+    async function handleUserInput(textToUse = null) {
+        const text = textToUse || chatInput.value.trim();
         if (!text) return;
 
-        // User message
-        appendMessage(text, 'user');
-        chatInput.value = '';
-        chatInput.focus();
-
-        // Bot typing
-        showTypingIndicator();
+        // Add user message
+        addMessage(text, true);
+        if (!textToUse) {
+            chatInput.value = '';
+        }
+        
+        // Disable input while waiting
+        chatInput.disabled = true;
         sendBtn.disabled = true;
 
-        // Simulate network delay and fetch data
-        setTimeout(async () => {
-            const responseText = await fetchGroceryData(text);
-            removeTypingIndicator();
-            appendMessage(responseText, 'bot', true);
-            sendBtn.disabled = false;
-            chatInput.focus();
-        }, 1000);
-    };
+        // Show typing indicator
+        showTypingIndicator();
 
-    sendBtn.addEventListener('click', handleSendMessage);
+        // Fetch response
+        const response = await fetchBotResponse(text);
+        console.log(response);
+
+        // Remove typing indicator
+        removeTypingIndicator();
+
+        // Add bot message
+        if (response.reply) {
+            addMessage(response.reply, false);
+        }
+
+        // Add suggestions if any
+        if (response.suggestions && response.suggestions.length > 0) {
+            addSuggestions(response.suggestions);
+        }
+
+        // Add links if any
+        if (response.links && response.links.length > 0) {
+            addLinks(response.links);
+        }
+
+        // Re-enable input
+        chatInput.disabled = false;
+        sendBtn.disabled = false;
+        if (!textToUse) {
+            chatInput.focus();
+        }
+    }
+
+    // Event Listeners for Input
+    sendBtn.addEventListener('click', () => handleUserInput());
+    
     chatInput.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') {
-            handleSendMessage();
+            handleUserInput();
         }
     });
 });
